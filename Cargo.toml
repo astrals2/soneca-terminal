@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["crates/soneca-terminal-core", "crates/soneca-app"]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/astrals2/soneca-terminal"
+
+[workspace.dependencies]
+soneca-terminal-core = { path = "crates/soneca-terminal-core", version = "0.1.0-alpha.1" }
+# Versões fixadas: ver docs/adr/0001-terminal.md antes de atualizar.
+alacritty_terminal = { version = "=0.26.0", default-features = false }
+portable-pty = "=0.9.0"
+windows-sys = "0.61.2"
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wgpu"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

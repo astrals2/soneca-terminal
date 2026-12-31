@@ -13,6 +13,10 @@ allow = [
   "Unicode-DFS-2016",
   "Zlib",
 ]
+# Fonts bundled by egui; see docs/adr/0001-terminal.md.
+exceptions = [
+  { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
+]
 
 [sources]
 unknown-registry = "deny"
