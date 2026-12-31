@@ -83,7 +83,14 @@ fn main() -> ExitCode {
     let native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Soneca Terminal")
-            .with_inner_size([960.0, 600.0]),
+            .with_inner_size([960.0, 600.0])
+            .with_icon(
+                eframe::icon_data::from_png_bytes(include_bytes!(concat!(
+                    env!("OUT_DIR"),
+                    "/window-icon.png"
+                )))
+                .expect("build includes a valid Soneca window icon"),
+            ),
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };

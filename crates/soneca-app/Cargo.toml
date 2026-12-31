@@ -14,3 +14,6 @@ soneca-terminal-core.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { workspace = true, features = ["wayland", "x11"] }
+
+[build-dependencies]
+embed-resource = '=3.0.12'
