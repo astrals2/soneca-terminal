@@ -12,7 +12,7 @@ try {
     cargo about generate --workspace --locked --fail --output-file $tempFile $template
     if ($LASTEXITCODE) { throw 'Third-party license generation failed.' }
 
-    $fonts = $metadata.packages | Where-Object { $_.name -eq 'epaint_default_fonts' }
+    $fonts = @($metadata.packages | Where-Object { $_.name -eq 'epaint_default_fonts' })
     if ($fonts.Count -ne 1) { throw 'Expected exactly one egui default-font package.' }
     $fontDirectory = Join-Path (Split-Path -Parent $fonts.manifest_path) 'fonts'
     $notices = @([IO.File]::ReadAllText($tempFile))

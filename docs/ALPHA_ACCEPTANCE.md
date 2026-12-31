@@ -15,3 +15,12 @@ All items start pending. The integrated revision and tested artifact must be rec
 | Release | fmt, clippy, tests and release build; Windows/Linux CI; advisories and licenses; Windows execution; packaging and SHA-256 verifiable; screenshots from real application |
 
 Independent code/security review by Akira. Independent end-to-end QA by Amon.
+
+## Integrated technical proof
+
+On Windows 11 build 22631, with an Intel Core i7-10700F and Radeon RX 480:
+
+- The Windows Cargo workspace passed 33 tests and Clippy with warnings denied. The tests covered real PowerShell and CMD ConPTY input, ANSI styling, resize, Ctrl+C, exit codes, process cleanup, bounded scrollback, and the local data contracts.
+- The release build passed the native GPU smoke test. The shell saw the same width as the grid after resizing from 112 to 88 columns. The reported shell exit code was 0. The app rendered one frame during five seconds of measured idle time.
+- The PE icon resource contained 11 sizes. The test ZIP contained the executable, project license, READMEs and generated third-party notices. Both Windows artifact checksums matched locally.
+- The integrated alpha UI, provider launches, end-to-end QA, final artifact and Windows/Linux CI still need validation. The technical proof does not establish physical keyboard behavior, Windows 10 support or Linux runtime support.
