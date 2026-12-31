@@ -1,0 +1,13 @@
+[package]
+name = "soneca-local"
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "Apache-2.0"
+description = "Local workspace, recipe, and opt-in shell history data for Soneca Terminal"
+
+[dependencies]
+directories = "6"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+tempfile = "3"
+toml = "0.8"

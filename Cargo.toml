@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/soneca-terminal-core", "crates/soneca-app"]
+members = ["crates/soneca-terminal-core", "crates/soneca-app", "crates/soneca-local"]
 
 [workspace.package]
 version = "0.1.0-alpha.1"
