@@ -55,7 +55,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $version = ($manifest.packages | Where-Object name -eq 'soneca-app').version
           ./scripts/generate-notices.ps1
-          ./scripts/package-windows.ps1 -Version $version -Executable ./target/x86_64-pc-windows-msvc/release/soneca-app.exe
+          ./scripts/package-windows.ps1 -Version $version -Executable ./target/x86_64-pc-windows-msvc/release/soneca-app.exe -IncludeInstaller
       - name: Retain the Windows package
         if: runner.os == 'Windows' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

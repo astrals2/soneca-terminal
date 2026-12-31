@@ -7,7 +7,9 @@ param(
     [Parameter(Mandatory)]
     [string]$Executable,
 
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../dist')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../dist'),
+
+    [switch]$IncludeInstaller
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,8 +27,14 @@ $packageName = "soneca-$Version-windows-x64"
 $archiveName = "$packageName.zip"
 $digestName = "$packageName-SHA256SUMS.txt"
 
+$setupName = "$packageName-setup.exe"
+$assetNames = @($archiveName, $digestName)
+if ($IncludeInstaller) {
+    $assetNames += $setupName
+}
+
 $output = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
-foreach ($name in @($archiveName, $digestName)) {
+foreach ($name in $assetNames) {
     if (Test-Path -LiteralPath (Join-Path $output $name)) {
         throw "Release asset already exists: $name"
     }
@@ -43,10 +51,32 @@ try {
     $archive = Join-Path $stage $archiveName
     $digest = Join-Path $stage $digestName
     Compress-Archive -LiteralPath $contents -DestinationPath $archive
-    $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-    Set-Content -LiteralPath $digest -Value "$hash  $archiveName" -Encoding ASCII
+    $artifacts = @($archive)
+    if ($IncludeInstaller) {
+        $compiler = (Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue).Source
+        if (-not $compiler) {
+            $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+        }
+        if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+            throw 'Inno Setup 6 command-line compiler was not found.'
+        }
 
-    foreach ($asset in @($archive, $digest)) {
+        $setup = Join-Path $stage $setupName
+        $script = Join-Path $PSScriptRoot 'soneca.iss'
+        & $compiler "/DVersion=$Version" "/DPayload=$contents" "/O$stage" "/F$([IO.Path]::GetFileNameWithoutExtension($setupName))" $script
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $setup -PathType Leaf)) {
+            throw 'Could not compile the Soneca installer.'
+        }
+        $artifacts += $setup
+    }
+
+    $sums = foreach ($asset in $artifacts) {
+        $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $([IO.Path]::GetFileName($asset))"
+    }
+    Set-Content -LiteralPath $digest -Value $sums -Encoding ASCII
+
+    foreach ($asset in ($artifacts + $digest)) {
         $destination = Join-Path $output ([IO.Path]::GetFileName($asset))
         [IO.File]::Copy($asset, $destination, $false)
         Get-Item -LiteralPath $destination
