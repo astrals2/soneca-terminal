@@ -1,0 +1,4 @@
+/target/
+*.pdb
+/.soneca-local/
+/dist/
