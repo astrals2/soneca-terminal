@@ -16,6 +16,7 @@ allow = [
 # Fonts bundled by egui; see docs/adr/0001-terminal.md.
 exceptions = [
   { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
+  { allow = ["MPL-2.0"], crate = "option-ext@0.2.0" },
 ]
 
 [sources]
