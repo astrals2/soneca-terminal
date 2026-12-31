@@ -2985,6 +2985,8 @@ version = "0.1.0-alpha.1"
 dependencies = [
  "eframe",
  "embed-resource",
+ "serde",
+ "soneca-local",
  "soneca-terminal-core",
 ]
 

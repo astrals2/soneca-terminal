@@ -1,6 +1,6 @@
 [package]
 name = "soneca-app"
-description = "Native window of Soneca Terminal (technical spike)"
+description = "Native window of Soneca Terminal"
 publish = false
 version.workspace = true
 edition.workspace = true
@@ -8,9 +8,15 @@ license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 
+[features]
+# Enable at integration once the separate productivity module is present.
+productivity = []
+
 [dependencies]
 eframe.workspace = true
 soneca-terminal-core.workspace = true
+soneca-local = { path = "../soneca-local" }
+serde = "1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { workspace = true, features = ["wayland", "x11"] }

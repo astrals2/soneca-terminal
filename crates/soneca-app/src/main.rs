@@ -1,4 +1,4 @@
-//! Spike window: one terminal session drawn with eframe on wgpu.
+//! Native workspace for Soneca Terminal.
 //!
 //! ```text
 //! soneca-app [--cwd DIR] [--self-test DIR] [-- PROGRAM [ARGS...]]
@@ -30,6 +30,7 @@ fn default_shell() -> (OsString, Vec<OsString>) {
 
 struct Options {
     spec: SpawnSpec,
+    explicit: bool,
     self_test: Option<PathBuf>,
 }
 
@@ -49,6 +50,7 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Options, String> {
             _ => return Err(format!("unknown argument {arg:?}")),
         }
     }
+    let explicit = cwd.is_some() || command.is_some() || self_test.is_some();
     let cwd = match cwd {
         Some(dir) => std::path::absolute(dir).map_err(|e| e.to_string())?,
         None => std::env::current_dir().map_err(|e| e.to_string())?,
@@ -62,6 +64,7 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Options, String> {
         program_args.push("-NoProfile".into());
     }
     Ok(Options {
+        explicit,
         spec: SpawnSpec::new(program, cwd).args(program_args),
         self_test,
     })
@@ -83,14 +86,15 @@ fn main() -> ExitCode {
     let native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Soneca Terminal")
-            .with_inner_size([960.0, 600.0])
             .with_icon(
                 eframe::icon_data::from_png_bytes(include_bytes!(concat!(
                     env!("OUT_DIR"),
                     "/window-icon.png"
                 )))
                 .expect("build includes a valid Soneca window icon"),
-            ),
+            )
+            .with_min_inner_size([540.0, 360.0])
+            .with_inner_size([1140.0, 720.0]),
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
@@ -101,7 +105,12 @@ fn main() -> ExitCode {
             let test = options
                 .self_test
                 .map(|dir| selftest::SelfTest::new(cc, dir, app_verdict));
-            Ok(Box::new(view::TerminalApp::new(cc, &options.spec, test)))
+            Ok(Box::new(view::TerminalApp::new(
+                cc,
+                &options.spec,
+                test,
+                options.explicit,
+            )))
         }),
     );
     match result {
