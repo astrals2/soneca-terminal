@@ -24,10 +24,9 @@ $documents = foreach ($name in @('LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.m
 $packageName = "soneca-$Version-windows-x64"
 $archiveName = "$packageName.zip"
 $digestName = "$packageName-SHA256SUMS.txt"
-$programName = "$packageName.exe"
 
 $output = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
-foreach ($name in @($archiveName, $digestName, $programName)) {
+foreach ($name in @($archiveName, $digestName)) {
     if (Test-Path -LiteralPath (Join-Path $output $name)) {
         throw "Release asset already exists: $name"
     }
@@ -41,18 +40,13 @@ try {
     Copy-Item -LiteralPath $binary -Destination (Join-Path $contents 'Soneca.exe')
     Copy-Item -LiteralPath $documents -Destination $contents
 
-    $program = Join-Path $stage $programName
     $archive = Join-Path $stage $archiveName
     $digest = Join-Path $stage $digestName
-    Copy-Item -LiteralPath $binary -Destination $program
     Compress-Archive -LiteralPath $contents -DestinationPath $archive
-    $sums = foreach ($file in @($program, $archive)) {
-        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-        "$hash  $([IO.Path]::GetFileName($file))"
-    }
-    Set-Content -LiteralPath $digest -Value $sums -Encoding ASCII
+    $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath $digest -Value "$hash  $archiveName" -Encoding ASCII
 
-    foreach ($asset in @($program, $archive, $digest)) {
+    foreach ($asset in @($archive, $digest)) {
         $destination = Join-Path $output ([IO.Path]::GetFileName($asset))
         [IO.File]::Copy($asset, $destination, $false)
         Get-Item -LiteralPath $destination

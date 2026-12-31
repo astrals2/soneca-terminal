@@ -28,7 +28,42 @@ jobs:
       - run: cargo +1.100.0 fmt --all --check
       - run: cargo +1.100.0 clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo +1.100.0 test --workspace --locked
-      - run: cargo +1.100.0 build --workspace --release --locked
+      - name: Release build on Linux
+        if: runner.os == 'Linux'
+        run: cargo +1.100.0 build --workspace --release --locked
+      - name: Build portable Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $flags = @(
+            '-Ctarget-feature=+crt-static',
+            "--remap-path-prefix=$env:GITHUB_WORKSPACE=/soneca",
+            "--remap-path-prefix=$env:USERPROFILE=/build-home"
+          )
+          $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]31
+          cargo +1.100.0 build --package soneca-app --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Assemble portable Windows package
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0
+        run: |
+          cargo install cargo-about --version 0.9.3 --locked --features cli
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $manifest = cargo metadata --format-version 1 --no-deps --locked | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = ($manifest.packages | Where-Object name -eq 'soneca-app').version
+          ./scripts/generate-notices.ps1
+          ./scripts/package-windows.ps1 -Version $version -Executable ./target/x86_64-pc-windows-msvc/release/soneca-app.exe
+      - name: Retain the Windows package
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: soneca-windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
   dependencies:
     runs-on: ubuntu-24.04
     steps:
