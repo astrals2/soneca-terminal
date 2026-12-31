@@ -56,6 +56,23 @@ jobs:
           $version = ($manifest.packages | Where-Object name -eq 'soneca-app').version
           ./scripts/generate-notices.ps1
           ./scripts/package-windows.ps1 -Version $version -Executable ./target/x86_64-pc-windows-msvc/release/soneca-app.exe -IncludeInstaller
+      - name: Verify the installer on Windows
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $setup = Get-Item -Path 'dist/*-setup.exe'
+          $directory = Join-Path $env:RUNNER_TEMP ("soneca-install-" + [guid]::NewGuid())
+          $process = Start-Process -FilePath $setup.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$directory`"") -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          $installed = (Get-FileHash -LiteralPath (Join-Path $directory 'Soneca.exe')).Hash
+          $built = (Get-FileHash -LiteralPath './target/x86_64-pc-windows-msvc/release/soneca-app.exe').Hash
+          if ($installed -ne $built) { throw 'Installed executable differs from the candidate binary.' }
+          foreach ($notice in 'LICENSE', 'THIRD_PARTY_NOTICES.txt') {
+            if (-not (Test-Path -LiteralPath (Join-Path $directory $notice) -PathType Leaf)) { throw "Missing installed file: $notice" }
+          }
+          $uninstall = Start-Process -FilePath (Join-Path $directory 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -WindowStyle Hidden -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0 -or (Test-Path -LiteralPath (Join-Path $directory 'Soneca.exe'))) { throw 'Uninstall failed.' }
+
       - name: Retain the Windows package
         if: runner.os == 'Windows' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
