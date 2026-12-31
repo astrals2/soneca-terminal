@@ -1,0 +1,24 @@
+# Soneca UI design reference, sRGB. Not read from a project directory.
+version = 1
+
+[dark]
+canvas = "#211B21"
+panel = "#332B34"
+selected = "#4A3843"
+text = "#F2E7D7"
+muted = "#CEBEC9"
+accent = "#E3AB92"
+ok = "#A6C794"
+error = "#FFAAA6"
+line = "#A38C9C"
+
+[light]
+canvas = "#FBF6EE"
+panel = "#F1E7DE"
+selected = "#EAD5C7"
+text = "#312835"
+muted = "#635364"
+accent = "#853C25"
+ok = "#375928"
+error = "#91283C"
+line = "#866E78"
